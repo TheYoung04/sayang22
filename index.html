@@ -54,6 +54,20 @@ button.alt{background:transparent;color:var(--cream);border:2px solid var(--crea
 .card h2{margin:4px 0 8px;font-weight:600}
 .card p{margin:0 0 14px;line-height:1.5;white-space:pre-line}
 .card img{max-width:100%;border-radius:14px;margin-bottom:12px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.gal figure{flex:0 0 100%;scroll-snap-align:center;margin:0}
+.gal img{width:100%;height:46vh;max-height:340px;object-fit:cover;border-radius:14px;margin:0}
+.gal figcaption{font-size:.9rem;margin-top:6px;opacity:.85}
+.plan{text-align:left;margin:4px 0 12px}
+.plan .day{margin-bottom:12px}
+.plan h3{margin:0 0 6px;font-size:.85rem;letter-spacing:.12em;color:#c2457a}
+.plan .it{display:flex;gap:10px;padding:6px 0;border-top:1px dashed rgba(59,29,68,.2);font-size:.9rem;line-height:1.35}
+.plan .it b{flex:0 0 96px;font-weight:600;color:#c2457a;font-size:.8rem}
+.plan .it span{opacity:.8}
+.plan ul{margin:0;padding-left:18px;font-size:.9rem;line-height:1.5}
+.ask{font-weight:600;font-size:1.05rem;margin:8px 0}
+button:disabled{opacity:.8;cursor:default;transform:none}
+.hint{display:block;opacity:.6;margin-bottom:10px;font-size:.8rem}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -113,9 +127,38 @@ const CONFIG = {
   song: "hannah-montana.mp3",    // Hannah Montana by Rex Orange County. Put this file next to index.html. "" = no music
   gifts: [                       // add img: "photo.jpg" to show a photo in a gift
     { e:"💌", title:"Untuk Sayang", text:"Happy Birthday, Sayang. 🎂\n\nTahniah sebab dah bertahan sampai 22 tahun ni. Saya tahu bukan mudah untuk awak sampai ke tahap ni dan saya harap awak terus tersenyum setiap kali dunia terasa berat, tetap kuat, tetap lembut, dan tetap menjadi diri awak.\n\nSaya harap awak sentiasa bersemangat dan gembira, sehingga dapat capai cita-cita awak. Semoga langkah awak sentiasa dipermudahkan, dan setiap mimpi yang awak simpan akhirnya mekar indah.\n\nSemoga awak terus menjadi insan yang baik untuk keluarga dan sekeliling, kerana kebaikan yang awak buat seperti cahaya yang menenangkan sesiapa yang berada dekat dengannya.\n\nDan bagi saya, awak adalah hadiah paling indah yang pernah singgah dalam hidup ini. Terima kasih kerana hadir, kerana sabar, dan kerana menjadi tempat paling tenang untuk hati saya pulang.\n\nSelamat hari lahir, sayang. Saya akan sentiasa ada di sisi awak, hari ini dan pada setiap tahun yang akan datang. 🤍" },
-    { e:"📸", title:"A memory", text:"Our best day so far was... (add img:\"synela.jpg\" to show a photo)" , img:"" },
+    { e:"📸", title:"Kenangan kita", text:"Setiap gambar ada cerita. Terima kasih sebab ada dalam semua kenangan ni.",
+      imgs: [                    // add as many as you like: { src:"file name", cap:"caption" }. Missing files are skipped.
+        { src:"photo1.jpg", cap:"Awak ada di sisi saya pada hari yang paling bermakna" },
+        { src:"photo2.jpg", cap:"Terima kasih kerana sentiasa menyokong saya" },
+        { src:"photo3.jpg", cap:"Walau panas terik, kita tetap tersenyum" },
+        { src:"photo4.jpg", cap:"Senyuman yang menenangkan hati saya" },
+        { src:"photo5.jpg", cap:"Senja yang indah, seindah awak" },
+        { src:"photo6.jpg", cap:"Awak, dengan gaya awak sendiri" }
+      ] },
     { e:"🎟️", title:"Coupon", text:"Good for one movie night.\nYou pick the film, I bring the snacks." },
-    { e:"🎁", title:"The real gift", text:"Reveal your actual gift or plan for 6.12 here!" }   // last one is locked until the others are opened
+    { e:"🎁", title:"Our Little Getaway ❤️", sub:"2 days • 1 night • a special date together",
+      text:"This isn't just another date. It's an opportunity for us to take a break from our busy lives, spend time together and create memories that we can look back on. I don't need everything to be perfect. I just want to enjoy every moment with you. ❤️",
+      plan:[
+        { day:"DAY 1", items:[
+          ["3:00 PM","Pick-up","I come and pick you up."],
+          ["3:00–5:00 PM","Travel to Suka Dessert","Journey together."],
+          ["5:00–6:00 PM","Suka Dessert date","Enjoy dessert and spend time together."],
+          ["6:00–8:00 PM","Free time / travel to hotel","Relax and make our way to the hotel."],
+          ["8:00 PM","Hotel check-in","Check in and settle down."],
+          ["Night","Couple time","Enjoy the evening together."] ] },
+        { day:"DAY 2", items:[
+          ["11:00 AM–12:00 PM","Check-out","Get ready for the day."],
+          ["12:00 PM","Head to IOI","Start our little adventure."],
+          ["12:30 PM","Explore IOI","Walk around and window shop."],
+          ["2:00 PM","Lunch together","Enjoy lunch."],
+          ["3:00 PM","Movie date","Watch a movie together."],
+          ["5:00 PM","A little surprise 🤫","Shhh, you'll see."],
+          ["6:00–8:00 PM","Shopping / dinner","Continue exploring and have dinner."],
+          ["8:00–9:00 PM","Send you home","End our date and make sure you get home safely."] ] }
+      ],
+      extras:["Take pictures together throughout the date","Choose a movie that both of us will enjoy","Make time for meaningful conversations","Keep the schedule flexible so we do not have to rush"],
+      ask:"Will you go on this date with me?", yes:"Yes, I'd love to 💖" }   // last one is locked until the others are opened
   ]
 };
 /* ========================================= */
@@ -245,10 +288,20 @@ function openGift(i){
   if(i===last && opened.size<last) return;
   const x = CONFIG.gifts[i]; opened.add(i);
   const b = $("#g"+i); b.classList.add("open"); b.querySelector(".box").textContent = x.e;
-  $("#card").innerHTML = `<div class="e">${x.e}</div><h2>${x.title}</h2>${x.img?`<img src="${x.img}" alt="">`:""}<p></p><button id="cl">Close</button>`;
+  $("#card").innerHTML = `<div class="e">${x.e}</div><h2>${x.title}</h2>${x.sub?`<small class="hint">${x.sub}</small>`:""}${x.img?`<img src="${x.img}" alt="">`:""}${x.imgs?`<div class="gal">${x.imgs.map(m=>`<figure><img src="${m.src}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${m.cap||""}</figcaption></figure>`).join("")}</div><small class="hint">Geser untuk lihat gambar seterusnya →</small>`:""}<p></p>${x.plan?planHTML(x):""}<button id="cl" class="alt" style="color:var(--ink);border-color:var(--ink)">Close</button>`;
   $("#card").querySelector("p").textContent = x.text;
-  $("#modal").classList.add("on"); $("#cl").focus(); $("#cl").onclick = closeM;
+  $("#modal").classList.add("on"); $("#cl").onclick = closeM;
+  const yes = $("#yes");
+  if(yes) yes.onclick = () => { confetti(); yes.textContent = "Yay! I can't wait 💖"; yes.disabled = true; };
+  $("#card").scrollTop = 0; (yes || $("#cl")).focus();
   if(i===last){ confetti(); } lockCheck();
+}
+function planHTML(x){
+  const days = x.plan.map(d => `<div class="day"><h3>${d.day}</h3>${d.items.map(i =>
+    `<div class="it"><b>${i[0]}</b><div><strong>${i[1]}</strong><br><span>${i[2]}</span></div></div>`).join("")}</div>`).join("");
+  const ex = x.extras ? `<div class="day"><h3>SPECIAL TOUCHES</h3><ul>${x.extras.map(e=>`<li>${e}</li>`).join("")}</ul></div>` : "";
+  const ask = x.ask ? `<p class="ask">${x.ask}</p><button id="yes" style="margin-bottom:10px">${x.yes}</button><br>` : "";
+  return `<div class="plan">${days}${ex}</div>${ask}`;
 }
 const closeM = () => $("#modal").classList.remove("on");
 $("#modal").onclick = e => { if(e.target.id==="modal") closeM(); };
