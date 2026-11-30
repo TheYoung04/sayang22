@@ -65,6 +65,11 @@ button.alt{background:transparent;color:var(--cream);border:2px solid var(--crea
 .plan .it b{flex:0 0 96px;font-weight:600;color:#c2457a;font-size:.8rem}
 .plan .it span{opacity:.8}
 .plan ul{margin:0;padding-left:18px;font-size:.9rem;line-height:1.5}
+.picks{display:grid;gap:8px;margin:10px 0 4px}
+.pick{background:#fff;color:var(--ink);border:2px solid rgba(59,29,68,.25);border-radius:14px;text-align:left;font-size:.95rem;padding:12px 14px;line-height:1.35}
+.pick span{font-size:1.2rem;margin-right:6px}
+.pick.won{background:var(--pink);border-color:var(--ink)}
+.pick:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .ask{font-weight:600;font-size:1.05rem;margin:8px 0}
 button:disabled{opacity:.8;cursor:default;transform:none}
 .hint{display:block;opacity:.6;margin-bottom:10px;font-size:.8rem}
@@ -113,6 +118,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
   <h1 id="h3"></h1>
   <p class="sub">Open them in any order. The last one stays locked until you've opened the rest.</p>
   <div class="grid" id="grid"></div>
+  <button class="alt" id="replay" hidden style="margin-top:26px">🔁 Main semula</button>
 </section>
 
 <div class="modal" id="modal"><div class="card" id="card"></div></div>
@@ -123,20 +129,21 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
 const CONFIG = {
   name: "Sayang",                // what the page calls her
   age: 22,                       // number of candles
-  from: "Your name",
+  from: "Faiq Hilman",                      // your name, shown as "Dengan sayang, ..." under the letter. Empty = hidden
   song: "hannah-montana.mp3",    // Hannah Montana by Rex Orange County. Put this file next to index.html. "" = no music
   gifts: [                       // add img: "photo.jpg" to show a photo in a gift
-    { e:"💌", title:"Untuk Sayang", text:"Happy Birthday, Sayang. 🎂\n\nTahniah sebab dah bertahan sampai 22 tahun ni. Saya tahu bukan mudah untuk awak sampai ke tahap ni dan saya harap awak terus tersenyum setiap kali dunia terasa berat, tetap kuat, tetap lembut, dan tetap menjadi diri awak.\n\nSaya harap awak sentiasa bersemangat dan gembira, sehingga dapat capai cita-cita awak. Semoga langkah awak sentiasa dipermudahkan, dan setiap mimpi yang awak simpan akhirnya mekar indah.\n\nSemoga awak terus menjadi insan yang baik untuk keluarga dan sekeliling, kerana kebaikan yang awak buat seperti cahaya yang menenangkan sesiapa yang berada dekat dengannya.\n\nDan bagi saya, awak adalah hadiah paling indah yang pernah singgah dalam hidup ini. Terima kasih kerana hadir, kerana sabar, dan kerana menjadi tempat paling tenang untuk hati saya pulang.\n\nSelamat hari lahir, sayang. Saya akan sentiasa ada di sisi awak, hari ini dan pada setiap tahun yang akan datang. 🤍" },
+    { e:"💌", title:"Untuk Sayang", text:"Happy Birthday, Sayang. 🎂\n\nTahniah sebab dah bertahan sampai 22 tahun ni. Saya tahu bukan mudah untuk awak sampai ke tahap ni dan saya harap awak terus tersenyum setiap kali dunia terasa berat, tetap kuat, tetap lembut, dan tetap menjadi diri awak.\n\nSaya harap awak sentiasa bersemangat dan gembira, sehingga dapat capai cita-cita awak. Semoga langkah awak sentiasa dipermudahkan, dan setiap mimpi yang awak simpan akhirnya mekar indah.\n\nSemoga awak terus menjadi insan yang baik untuk keluarga dan sekeliling, kerana kebaikan yang awak buat seperti cahaya yang menenangkan sesiapa yang berada dekat dengannya.\n\nDan bagi saya, awak adalah hadiah paling indah yang pernah singgah dalam hidup ini. Terima kasih kerana hadir, kerana sabar, dan kerana menjadi tempat paling tenang untuk hati saya pulang.\n\nSelamat hari lahir, sayang. Saya akan sentiasa ada di sisi awak, hari ini dan pada setiap tahun yang akan datang. 🤍", sign:true },
     { e:"📸", title:"Kenangan kita", text:"Setiap gambar ada cerita. Terima kasih sebab ada dalam semua kenangan ni.",
-      imgs: [                    // add as many as you like: { src:"file name", cap:"caption" }. Missing files are skipped.
-        { src:"photo1.jpg", cap:"Awak ada di sisi saya pada hari yang paling bermakna" },
-        { src:"photo2.jpg", cap:"Awak yang sentiasa gigih dan bersemangat" },
-        { src:"photo3.jpg", cap:"Walau panas terik, kita tetap tersenyum" },
-        { src:"photo4.jpg", cap:"Senyuman yang menenangkan hati saya" },
-        { src:"photo5.jpg", cap:"Senja yang indah, seindah awak" },
-        { src:"photo6.jpg", cap:"Awak, dengan gaya awak sendiri" }
+      imgs: [                    // add as many as you like: { src:"file name", cap:"caption", when:"place / date (optional)" }. Missing files are skipped.
+        { src:"photo1.jpg", cap:"Terima kasih kerana sentiasa ada di sisi saya pada hari yang paling bermakna" },
+        { src:"photo2.jpg", cap:"Budak yang sentiasa rajin, pandai dan bersemangat yang pernah saya kenal" },
+        { src:"photo3.jpg", cap:"A memory that can't be forgotten" },
+        { src:"photo4.jpg", cap:"Senyuman yang sentiasa buat saya fall in love, selalu" },
+        { src:"photo5.jpg", cap:"Senja yang indah, seindah Sayang" },
+        { src:"photo6.jpg", cap:"The prettiest person in my life. I love you, Sayang 🤍" }
       ] },
-    { e:"🎟️", title:"Coupon", text:"Good for one movie night.\nYou pick the film, I bring the snacks." },
+    { e:"🎟️", title:"Kupon untuk Sayang", text:"Pilih satu kupon untuk hari lahir awak. Tebus bila-bila masa, cukup tunjukkan skrin ini kepada saya.",
+      choices:[["🍽️","Awak pilih tempat makan, saya belanja"],["📵","Satu malam tanpa telefon, hanya kita berdua"],["🎬","Awak pilih filem, saya sediakan snek"]] },
     { e:"🎁", title:"Our Little Getaway ❤️", sub:"2 days • 1 night • a special date together",
       text:"This isn't just another date. It's an opportunity for us to take a break from our busy lives, spend time together and create memories that we can look back on. I don't need everything to be perfect. I just want to enjoy every moment with you. ❤️",
       plan:[
@@ -282,20 +289,33 @@ function gifts(){
 function lockCheck(){
   const last = CONFIG.gifts.length-1, ok = opened.size >= last;
   $("#g"+last).classList.toggle("locked", !ok);
+  $("#replay").hidden = opened.size < CONFIG.gifts.length;
 }
 function openGift(i){
   const last = CONFIG.gifts.length-1;
   if(i===last && opened.size<last) return;
   const x = CONFIG.gifts[i]; opened.add(i);
   const b = $("#g"+i); b.classList.add("open"); b.querySelector(".box").textContent = x.e;
-  $("#card").innerHTML = `<div class="e">${x.e}</div><h2>${x.title}</h2>${x.sub?`<small class="hint">${x.sub}</small>`:""}${x.img?`<img src="${x.img}" alt="">`:""}${x.imgs?`<div class="gal">${x.imgs.map(m=>`<figure><img src="${m.src}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${m.cap||""}</figcaption></figure>`).join("")}</div><small class="hint">Geser untuk lihat gambar seterusnya →</small>`:""}<p></p>${x.plan?planHTML(x):""}<button id="cl" class="alt" style="color:var(--ink);border-color:var(--ink)">Close</button>`;
-  $("#card").querySelector("p").textContent = x.text;
+  $("#card").innerHTML = `<div class="e">${x.e}</div><h2>${x.title}</h2>${x.sub?`<small class="hint">${x.sub}</small>`:""}${x.img?`<img src="${x.img}" alt="">`:""}${x.imgs?`<div class="gal">${x.imgs.map(m=>`<figure><img src="${m.src}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${m.cap||""}${m.when?`<br><small>${m.when}</small>`:""}</figcaption></figure>`).join("")}</div><small class="hint">Geser untuk lihat gambar seterusnya →</small>`:""}<p></p>${x.choices?`<div id="pickwrap">${picksHTML(x)}</div>`:""}${x.plan?planHTML(x):""}<button id="cl" class="alt" style="color:var(--ink);border-color:var(--ink)">Close</button>`;
+  $("#card").querySelector("p").textContent = x.sign && CONFIG.from ? x.text + "\n\nDengan sayang,\n" + CONFIG.from : x.text;
   $("#modal").classList.add("on"); $("#cl").onclick = closeM;
   const yes = $("#yes");
   if(yes) yes.onclick = () => { confetti(); yes.textContent = "Yay! I can't wait 💖"; yes.disabled = true; };
   $("#card").scrollTop = 0; (yes || $("#cl")).focus();
   if(i===last){ confetti(); } lockCheck();
 }
+let chosen = null;
+function picksHTML(x){
+  return `<div class="picks">${x.choices.map((c,i)=>`<button class="pick ${chosen===i?"won":""}" data-i="${i}" ${chosen!==null&&chosen!==i?"disabled":""}><span>${c[0]}</span> ${c[1]}${chosen===i?" ✅":""}</button>`).join("")}</div>`
+   + `<p class="ask">${chosen===null?"Pilih satu kupon 💖":"Kupon awak sudah dipilih! Tunjuk skrin ini kepada saya bila-bila masa 💖"}</p>`;
+}
+$("#card").addEventListener("click", e => {
+  const b = e.target.closest(".pick");
+  if(!b || chosen !== null) return;
+  chosen = +b.dataset.i;
+  const x = CONFIG.gifts.find(g => g.choices);
+  $("#pickwrap").innerHTML = picksHTML(x); confetti();
+});
 function planHTML(x){
   const days = x.plan.map(d => `<div class="day"><h3>${d.day}</h3>${d.items.map(i =>
     `<div class="it"><b>${i[0]}</b><div><strong>${i[1]}</strong><br><span>${i[2]}</span></div></div>`).join("")}</div>`).join("");
@@ -303,6 +323,13 @@ function planHTML(x){
   const ask = x.ask ? `<p class="ask">${x.ask}</p><button id="yes" style="margin-bottom:10px">${x.yes}</button><br>` : "";
   return `<div class="plan">${days}${ex}</div>${ask}`;
 }
+$("#replay").onclick = () => {
+  opened.clear();
+  document.body.style.setProperty("--lit",0);
+  $("#h2").textContent = "Make a wish"; $("#msg").textContent = ""; $("#acts").innerHTML = "";
+  if(audio){ audio.currentTime = 0; audio.play().catch(()=>{}); }
+  go(1);
+};
 const closeM = () => $("#modal").classList.remove("on");
 $("#modal").onclick = e => { if(e.target.id==="modal") closeM(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeM(); });
